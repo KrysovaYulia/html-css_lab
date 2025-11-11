@@ -1,0 +1,40 @@
+p {
+    color: darkblue;
+}
+
+.intro {
+    font-weight: bold;
+}
+
+#main-title {
+    font-size: 24px;
+    color: darkred;
+}
+
+p[title] {
+    text-decoration: underline;
+}
+
+div p {
+    color: green;
+}
+
+h1, span {
+    font-family: Arial, sans-serif;
+}
+
+* {
+    margin: 5px;
+}
+
+li:first-child {
+    color: orange;
+}
+
+p::first-letter {
+    font-size: 150%;
+}
+
+span + p {
+    background-color: #f0f0f0;
+}

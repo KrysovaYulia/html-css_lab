@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="4_1_1.css">
+    <title>Разрабатываем браузер с нуля</title>
+</head>
+<body>
+    <header>
+        <div class="nav">
+            <a href="4.html">🏠 Главная</a>
+            <a href="#">🔍 Поиск</a>
+            <a href="#">👤 Войти</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1>RSC с нуля. Часть 1: серверные компоненты</h1>
+        <img src="4_2.jpeg" alt="Разработка браузера" class="cover-image">
+
+        <article>
+            <br>
+    Приложения с реактом основаны на 2х основных принципах Компоненты и Состояния. Компоненты могут состоять из более мелких компонентов встроенных или пользовательских. Состояния, что ребята из Facebook называют односторонний реактивный поток данных, подразумевая что наш интерфейс(UI) будет реагировать на каждое изменение состояния.<br>
+    <br>
+    Одна хорошая особенность React.js это то что он не требует каких-либо дополнительных зависимостей, что обеспечивает ему подключаемость с любой js библиотекой. Пользуясь этим, мы будем включать его в наш Rails стек для создания внешнего интерфейса или можно сказать для создания «Rails на стероидах».<br>
+    <br>
+    <h1>Макет для отслеживания расходов приложения</h1><br>
+    <br>
+    Для этого гайда мы создадим маленькое приложение с нуля что бы отслеживать наши действия. Каждая запись(<i>дальше, тоже самое что и Record</i>) будет состоять из даты, названия и суммы. Запись будет рассматриваться как Кредит(Credit) если его сумма больше нуля, в противном случае она будет рассматриваться каr дебет. Вот макет проекта:<br>
+    <br>
+    <br>
+    Суммарно приложение будет вести себя так:<br>
+    <ol>
+    <li>Когда пользователь создает новую запись через горизонтальную форму, она будет вставлена в таблицу записей </li>
+    <li>Пользователь может редактировать любую существующую запись </li>
+    <li>Кликнув на кнопку Delete он удалит ассоциацию из таблицы </li>
+    <li>Добавление, редактирование или удаление существующей записи будет обновлять сумму в боксах в верху страницы </li>
+    </ol><br>
+    <br>
+    <h1> Инициализация React.js в Rails проект </h1><br>
+    <a name="habracut" target="_blank"></a><br>
+    В первую очередь нам нужно создать наш новый проект, назовем его <b>Accounts</b><br>
+    <pre><code class="bash">rails new accounts<br></code></pre><br>
+    Для пользовательского интерфейса этого проектамы будем использовать <code>bootstrap</code>. Процесс установки выходит за рамки этой статьи, но вы можете установить официальный гем <code>bootstrap-sass</code> используя инструкцию из <a href="https://github.com/twbs/bootstrap-sass" target="_blank">гит репозитория</a>.<br>
+    <br>
+    Теперь наш проект установлен. Продолжим подключать <code>React</code>. Для этого гайда я решил подключить его с официального гема потому что мы будем использовать некоторые крутые фичи этого гема, но есть и другой способ достижение нашей цели использывать Rails или можем скачать исходный код с официальной страницы и вставить в нашу <code>javascripts</code> папку.<br>
+    <br>
+    Если вы занимались разработкой Rails приложений вы знаете как легко установить гем: Добавте <code>react-rails</code> в ваш <code>Gemfile</code><br>
+    <pre><code class="ruby">  <span class="ͼ5">gem</span> <span class="ͼ7">'react-rails'</span>, <span class="ͼ7">'~&gt; 1.0'</span><br></code></pre><br>
+    Затем любезно скажите рельсам установить новый гем<br>
+    <pre><code class="bash">bundle install<br></code></pre><br>
+    <b>React-rails</b> идет с установкой скрипта, который создаст файл <code>components.js</code> внутри папки <code>app/assets/javascripts</code> где и будут жить наши <b>React</b> компоненты.<br>
+    <pre><code class="bash">rails g react:install<br></code></pre><br>
+    Если вы посмотрите в ваш файл <code>application.js</code> после запуска установки — вы увидите 3 новые строки:<br>
+    <pre><code class="javascript"><span class="ͼ8">//= require react</span><br><span class="ͼ8">//= require react_ujs</span><br><span class="ͼ8">//= require components</span><br></code></pre><br>
+    По существу, это включает в себя React библиотеку, компоненты и похожие файлы хранятся в <code>ujs</code>.Как вы могли догадаться по имени файла <code>react-rails</code> содержит ненавязчивый JS драйвер который поможет установить наши React компоненты а также будет обрабатывать Turbolinks события.<br>
+    <br>
+    <h1>Создание ресурса</h1><br>
+    <br>
+    Мы будем создавать <code>Record</code> ресурс, который будет состоять из даты(date) заголовка(title) и сумма(amount).<br>
+    Взамен использования генерации<code>scaffold</code>'a, мы будем использовать <code>resource</code> генератор,<br>
+    мы не будем использовать все файлы и методы созданные с помощью scaffold генератора. В противном случае можно было бы запустить скафолд и затем удалить неиспользуемые файлы/методы но наш проект в таком случае будет немного грязным. После этого, внутри проекта запустите следующую команду:<br>
+    <pre><code class="bash">rails g resource Record title date:date amount:float<br></code></pre><br>
+    После этой магии мы имеем новую модель(Model) контроллер(Controller) и роуты(routes). Теперь создадим базу данных и запустим миграции:<br>
+    <pre><code class="bash">rake db:create db:migrate<br></code></pre><br>
+    Плюс ко всему вы можете создать пару записей(records) через<br>
+    <pre><code class="bash">rails console<br>Record.create title: <span class="ͼ7">'Record 1'</span>, date: Date.today, amount: <span class="ͼ9">500</span><br>Record.create title: <span class="ͼ7">'Record 2'</span>, date: Date.today, amount: <span class="ͼb">-100</span><br></code></pre><br>
+    Не забудьте запустить ваш сервер<br>
+    <pre><code class="bash">rails s</code></pre><br>
+    Готово! Мы можем писать код.<br>
+    <br>
+    <h1>Вложенные компоненты: Список Records</h1><br>
+    <br>
+    Для нашей первой задачи, нам нужно отрендерить любую созданную запись внутри таблицы.<br>
+    Во-первых нам нужно создать <code>index</code> экшн внутри контроллера <code>RecordsController</code>:<br>
+    <pre><code class="ruby"><span class="ͼ8"># app/controllers/records_controller.rb</span><br><br><span class="ͼ4">class</span> <span class="ͼa">RecordsController</span> <span class="ͼ6">&lt;</span> <span class="ͼa">ApplicationController</span><br>   <span class="ͼ4">def</span> <span class="ͼ5">index</span><br>     <span class="ͼ6">@records</span> <span class="ͼ6">=</span> <span class="ͼa">Record</span><span class="ͼ6">.</span><span class="ͼ6">all</span><br>   <span class="ͼ4">end</span><br><span class="ͼ4">end</span><br></code></pre><br>
+    Теперь нам нужно создать новый файл <code>index.html.erb</code>в<code>apps/views/records/</code>, этот файл будет мостом между нашим Rails приложением и компонентами React. Для выполнения этой задачи, мы будем использовать хелпер метод <code>react_component</code>, который получает имя React, компонент мы хотим отрендерить вместе с данными которые передаем в него.<br>
+    <pre><code class="html">&lt;%# app/views/records/index.html.erb %&gt;
+
+    &lt;%= react_component 'Records', { data: @records } %&gt;
+    </code></pre><br>
+    Стоит отметить что этот helper предоставлен react-rails гемом, если вы решите использывать другой интеграционный React метод, этот хелпер не будет доступен.<br>
+    <br>
+    Теперь можете перейти в <code>localhost:3000/records</code>. Очевидно что что-то работает не так, все потому что отсутствуют Records (React компоненты). Но если вы возьмете сгенерированный HTML внутри браузера, мы можем вставить что то вроде этого.<br>
+    <pre><code class="html">&lt;div data-react-class="Records" data-react-props="{...}"&gt;
+    &lt;/div&gt;
+    </code></pre><br>
+    C этой разметкой <code>react_ujs</code> определит, мы пытаемся отрендерить React компонент и создать его экземпляр включая настройки мы посылаем через <code>react_component</code>, в нашем случае контент <code>@records</code><br>
+    <br>
+    Пришло время создать наш первый компонент, внутри директории <code>javascripts/components</code> создайте новый файл: <code>records.js.coffee</code>, этот файл будет содержать наш <code>Records</code> компонент.<br>
+    <pre><code class="coffeescript"><span class="ͼ8"># app/assets/javascripts/components/records.js.coffee</span><br><br>  <span class="ͼ6">@Records</span> = <span class="ͼ5">React</span>.<span class="ͼ6">createClass</span><br>    <span class="ͼ5">render</span>: <span class="ͼ6">-&gt;</span><br>      <span class="ͼ5">React</span>.<span class="ͼ6">DOM</span>.<span class="ͼ6">div</span><br>        <span class="ͼ5">className</span>: <span class="ͼ7">'records'</span><br>        <span class="ͼ5">React</span>.<span class="ͼ6">DOM</span>.<span class="ͼ6">h2</span><br>          <span class="ͼ5">className</span>: <span class="ͼ7">'title'</span><br>          <span class="ͼ7">'Records'</span><br></code></pre><br>
+    Каждый компонент требует рендер метод, который будет изменять рендеринг своих компонентов, рендер метод должен возвращать экземпляр класса <code>ReactComponent</code>, таким образом, когда React реализует ре-рендер он будет выполненятся оптимально.<br>
+    <br>
+    Замечание. В другом случае экземпляр <code>ReactComponents</code> внутри рендер метода может быть записан с помощью JSX синтаксиса.<br>
+    Эквивалент коду выше:<br>
+    <pre><code class="coffeescript"> <span class="ͼ5">render</span>: <span class="ͼ6">-&gt;</span><br><span class="ͼe"> </span>`<span class="ͼ6">&lt;</span><span class="ͼ5">div</span> <span class="ͼ5">className</span>=<span class="ͼ7">"records"</span><span class="ͼ6">&gt;</span><br><span class="ͼe">   </span><span class="ͼ6">&lt;</span><span class="ͼ5">h2</span> <span class="ͼ5">className</span>=<span class="ͼ7">"title"</span><span class="ͼ6">&gt;</span> <span class="ͼ5">Records</span> <span class="ͼ6">&lt;</span><span class="ͼ6">/</span><span class="ͼ5">h2</span><span class="ͼ6">&gt;</span><br><span class="ͼe"> </span><span class="ͼ6">&lt;</span><span class="ͼ6">/</span><span class="ͼ5">div</span><span class="ͼ6">&gt;</span>`<br></code></pre><br>
+    Лично для меня, когда я работаю с CoffeeScript, я предпочитаю использовать <code>React.DOM</code> синтаксис JSX'у потому что код будет преобразован к иерархической структуре, как в HAML С другой стороны если вы пробуете интегрировать React в существующий проект с ERB, вы можете повторно использовать существующий ERB код и конвертировать его в JSX.<br>
+    <br>
+    Обновите браузер<br>
+    <br>
+    <img src="https://i.imgur.com/jrehS5B.png" alt="image" sizes="(max-width: 780px) 100vw, 50vw" srcset="https://i.imgur.com/jrehS5B.png 780w,
+        https://i.imgur.com/jrehS5B.png 781w" loading="lazy" decode="async"><br>
+    <br>
+    Отлично. Мы отрендерили наш первый React компонент. Теперь пришло время отобразить наши записи.<br>
+    <br>
+    Кроме того рендер метод React компонентов полагается на использование настроек для обмена с другими компонентами и состояниями что бы понять нужен ре-рендер или нет. Нам необходимо инициализировать состояние и свойства нашего компонента с требуемыми значениями.<br>
+    <pre><code class="coffeescript"><span class="ͼ8"># app/assets/javascripts/components/records.js.coffee</span><br><br><span class="ͼ6">@Records</span> = <span class="ͼ5">React</span>.<span class="ͼ6">createClass</span><br>  <span class="ͼ5">getInitialState</span>: <span class="ͼ6">-&gt;</span><br>    <span class="ͼ5">records</span>: <span class="ͼ6">@props</span>.<span class="ͼ6">data</span><br>  <span class="ͼ5">getDefaultProps</span>: <span class="ͼ6">-&gt;</span><br>    <span class="ͼ5">records</span>: []<br>  <span class="ͼ5">render</span>: <span class="ͼ6">-&gt;</span><br>      ...<br></code></pre><br>
+    Метод <code>getDefaultProps</code> будет инициалиировать настройки наших компонентов в случае когда мы забываем передать данные, когда инстанцируем его и метод <code>getInitialState</code> будет генерировать начальное состояние нашиш компонентов. Теперь нам вообще то нужно отобразить records с помощью нашего Rails view.<br>
+    <br>
+    Похоже что нам нужен хелпер метод для форматирования количества строк, мы можем вставить простое форматирование строк и сделать его доступным для всех <code>coffee</code> файлов Создадим новый <code>utils.js.coffee</code> файл в <code>javascripts/</code> с следующим контентом:<br>
+    <pre><code class="coffeescript"><span class="ͼ8"># app/assets/javascripts/utils.js.coffee</span><br><br>  <span class="ͼ6">@amountFormat</span> = (<span class="ͼ5">amount</span>) <span class="ͼ6">-&gt;</span><br>    <span class="ͼ7">'$ '</span> <span class="ͼ6">+</span> <span class="ͼ5">Number</span>(<span class="ͼ5">amount</span>).<span class="ͼ6">toLocaleString</span>()<br></code></pre><br>
+    Нам нужно создать новый Record компонент, отобразить каждую отдельную запись, создать новый файл <code>record.js.coffee</code> в <code>javascripts/components</code> директории и вставить следующий код:<br>
+        </article>
+    </main>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <b>Введение в React.js</b><br>
+<br>
+<b>React.js</b> — это новый популярный парень из команды JavaScript фреймворков, он выделяется своей простотой. Когда другие фреймворки реализуют полный <b>MVC</b> (Model View Controller) подход, мы можем сказать React'у реализовать только View (Отображение) (факт — некоторые люди переписывают часть отображения (V) этих фреймворков c помощью React).<br>
+
+</body>
+</html>

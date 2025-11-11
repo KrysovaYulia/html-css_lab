@@ -1,0 +1,144 @@
+
+body {
+    margin: 0;
+    background-color: #a5bb8d;
+    font-family: Arial, sans-serif;
+}
+
+
+.wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    margin-top: 40px;
+}
+
+
+.sign_in {
+    width: 20%;
+    height: auto;
+    background-image: url("фон1.png");
+    background-size: 40% 50%;
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    border-radius: 20px;
+    box-shadow: 2px 2px 15px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    color: white;
+    text-shadow: 1px 1px 2px #000;
+    padding: 20px;
+}
+
+.sign_in_h1 {
+    margin-bottom: 10px;
+    font-size: 20px;
+    text-align: center;
+    margin-top: 50%;
+}
+
+.sign_in_button {
+    height: 10%;
+    width: 40%;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    background-color: #a2cb56;
+    color: white;
+    cursor: pointer;
+    transition: 0.5s;
+    box-shadow: 5px 5px 20px rgba(240, 244, 231, 0.902);
+}
+
+.sign_in_button:hover {
+    background-color: #8bb045;
+    transform: scale(1.05);
+}
+
+.sign_in_button a{
+    text-decoration: none;
+    color: #2f3726;
+}
+
+
+.form {
+    border: 2px solid rgb(205, 243, 212);
+    box-shadow: 2px 2px 15px rgba(87, 94, 42, 0.863);
+    border-radius: 20px;
+
+    width: 50%;
+    background-color: #ecf1e5;
+}
+
+
+h1 {
+    text-align: center;
+}
+
+.container {
+    padding: 30px;
+}
+
+
+input[type="text"], input[type="password"] {
+    width: 90%;
+    padding: 15px;
+    margin: 5px 0 22px 0;
+    display: block;
+    border: none;
+    background: #f1f1f1;
+    border-radius: 8px;
+}
+
+input[type="text"]:focus, input[type="password"]:focus {
+    background-color: #ddd;
+    outline: none;
+}
+
+
+hr {
+    border: 1px solid #f1f1f1;
+    margin-bottom: 25px;
+}
+
+button {
+    background-color: #a2cb56;
+    color: white;
+    padding: 14px 20px;
+    margin: 20px 8px 8px 20px;
+    border: none;
+    cursor: pointer;
+    width: 50%;
+    opacity: 0.9;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: 0.3s;
+    align-items: center;
+}
+
+button:hover {
+    opacity: 1;
+    transform: scale(1.02);
+}
+
+
+.cancelbtn, .signupbtn {
+    float: left;
+    width: 45%;
+}
+
+
+.cancelbtn a {
+    color: white;
+    text-decoration: none;
+    display: block;
+}
+
+
+.clearfix::after {
+    content: "";
+    clear: both;
+    display: table;
+}

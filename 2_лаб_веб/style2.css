@@ -1,0 +1,46 @@
+body{
+    background-color: rgb(25, 22, 58);
+    margin: 0px;
+}
+
+
+
+header {
+    background-color: rgb(25, 22, 58);
+    height: 100px;
+
+}
+
+div{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+a{
+    text-decoration: none;
+    background-color: rgb(254, 133, 47);
+    margin: 20px;
+    padding: 10px;
+    text-align: center;
+    border-radius: 5px;
+    box-shadow: inset 0 0 15px rgba(33, 28, 23, 0.9), 0 0 15px rgba(209, 129, 49, 0.9);
+    font-size: 18px;
+    font-family: sans-serif;
+    transition: all 0.3s ease;
+}
+
+a:hover{
+    background-color: rgb(93, 91, 169);
+}
+
+a:active{
+    background-color: rgb(235, 72, 27);
+    box-shadow: 2px 2px 15px 0 rgba(108, 247, 108, 0.863);
+}
+
+.link-main::before{
+    content: " →";
+    font-weight: normal;
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style5.css">
+    <title>Document</title>
+</head>
+<body>
+<div class="wrapper">
+  <div class="sign_in">
+      <h1 class="sign_in_h1">Уже зарегистрированы?</h1>
+      <button type="button" class="sign_in_button"><a href="">Войти</a></button>
+  </div>
+
+  <div class="form">
+    <form action="action_page.php">
+      <div class="container">
+        <h1>Регистрация</h1>
+        <p>Пожалуйста, заполните эту форму, чтобы создать учетную запись.</p>
+        <hr>
+        <label for="name"><b>Имя</b></label>
+        <input type="text" placeholder="Введите ваше имя" name="email" required>
+        <label for="lastname"><b>Фамилия</b></label>
+        <input type="text" placeholder="Введите вашу фамилию" name="email" required>
+
+        <label for="email"><b>Email</b></label>
+        <input type="text" placeholder="Введите вашу почту" name="email" required>
+
+        <label for="psw"><b>Пароль</b></label>
+        <input type="password" placeholder="Введите пароль" name="psw" required>
+
+        <label>
+          <input type="checkbox" checked="checked" name="remember"> Запомнить меня
+        </label>
+
+        <div class="clearfix">
+          <button type="button" class="cancelbtn"><a href="">Забыли пароль?</a></button>
+          <button type="submit" class="signupbtn">Регистрация</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+
+</html>

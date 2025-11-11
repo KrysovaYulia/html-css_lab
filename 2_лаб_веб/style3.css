@@ -1,0 +1,57 @@
+body {
+    background-color: rgb(221, 220, 240);
+    color: rgb(13, 19, 24);
+    font-family: sans-serif;
+}
+
+h1 {
+    text-align: center;
+    color: rgb(35, 35, 65);
+}
+
+caption {
+    margin: 20px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+table {
+    width: 80%;
+    margin: 20px auto;
+    border-collapse: collapse;
+    box-shadow: 5px 2px 15px 0 rgba(14, 22, 14, 0.3);
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: white;
+    cursor: cell;
+}
+
+td, th {
+    padding: 12px;
+    text-align: center;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.header-table {
+    background: linear-gradient(to right, #d4faaa, #b2df70);
+    color: rgb(73, 69, 103);
+    font-size: 20px;
+}
+
+.header-table th {
+    border-radius: 5px;
+}
+
+.even {
+    background-color: #f7fddc;
+}
+
+.odd {
+    background-color: #e8ffe3;
+
+}
+
+td:hover, th:hover {
+    background-color: #d1eaff;
+}
